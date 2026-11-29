@@ -206,8 +206,23 @@ func (e *exporter) Serve(ctx context.Context, port int) error {
 }
 
 func (e *exporter) bootstrapConsensusClients(_ context.Context) error {
+	e.beacon = beacon.NewNode(e.log, &beacon.Config{
+		Addr: e.config.Consensus.URL,
+		Name: e.config.Consensus.Name,
+	}, "eth_con", e.beaconOptions())
+
+	return nil
+}
+
+func (e *exporter) beaconOptions() beacon.Options {
 	opts := *beacon.DefaultOptions().
 		EnablePrometheusMetrics()
+
+	if e.config.Consensus.DetectEmptySlots {
+		e.log.Info("Enabling empty slot detection...")
+
+		opts.EnableEmptySlotDetection()
+	}
 
 	if e.config.Consensus.EventStream.Enabled != nil && *e.config.Consensus.EventStream.Enabled {
 		opts.BeaconSubscription.Topics = e.config.Consensus.EventStream.Topics
@@ -223,10 +238,5 @@ func (e *exporter) bootstrapConsensusClients(_ context.Context) error {
 		opts.BeaconSubscription.Enabled = true
 	}
 
-	e.beacon = beacon.NewNode(e.log, &beacon.Config{
-		Addr: e.config.Consensus.URL,
-		Name: e.config.Consensus.Name,
-	}, "eth_con", opts)
-
-	return nil
+	return opts
 }
