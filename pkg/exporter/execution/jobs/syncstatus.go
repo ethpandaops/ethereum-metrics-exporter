@@ -48,6 +48,12 @@ func (s *syncingStatus) Percent() float64 {
 		return 100 //notlint:gomnd
 	}
 
+	// Some clients (e.g. Reth during stage-based sync) report syncing without a
+	// highest block. Progress is unknown, so report 0 instead of NaN or +Inf.
+	if s.HighestBlock == 0 {
+		return 0
+	}
+
 	return float64(s.CurrentBlock) / float64(s.HighestBlock) * 100 //notlint:gomnd // 100 will never change.
 }
 
