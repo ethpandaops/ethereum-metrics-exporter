@@ -27,6 +27,10 @@ type ConsensusNode struct {
 	Name        string      `yaml:"name"`
 	URL         string      `yaml:"url"`
 	EventStream EventStream `yaml:"eventStream"`
+	// DetectEmptySlots enables empty slot detection, which drives the
+	// eth_con_beacon_empty_slots_count metric. It fetches the previous
+	// slot's block from the beacon node on every slot.
+	DetectEmptySlots bool `yaml:"detectEmptySlots"`
 }
 
 type EventStream struct {
@@ -106,6 +110,7 @@ func DefaultConfig() *Config {
 				Enabled: &f,
 				Topics:  []string{},
 			},
+			DetectEmptySlots: false,
 		},
 		DiskUsage: DiskUsage{
 			Enabled:     false,

@@ -2,6 +2,9 @@ consensus:
   enabled: true
   url: "http://localhost:5053"
   name: "consensus-client"
+  # Count empty (missed) slots in eth_con_beacon_empty_slots_count.
+  # Fetches the previous slot's block from the beacon node every slot.
+  detectEmptySlots: false
 execution:
   enabled: true
   url: "http://localhost:8545"
